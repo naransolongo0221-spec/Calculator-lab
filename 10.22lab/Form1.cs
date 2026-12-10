@@ -6,123 +6,71 @@ namespace _10._22lab
 {
     public partial class Form1 : Form
     {
-        double memory = 0; // Санах ойн хувьсагч
+        double memory = 0;
+        bool isResult = false;
 
         public Form1()
         {
             InitializeComponent();
+            textBox1.KeyDown += textBox1_KeyDown;
         }
 
-        // Санах ой: M+ (Одоогийн тоог санах ойд нэмэх)
-        private void button1_Click(object sender, EventArgs e)
+        // ENTER дарахад бодох
+        private void textBox1_KeyDown(object? sender, KeyEventArgs e)
         {
-            try
+            if (e.KeyCode == Keys.Enter)
             {
-                memory += double.Parse(textBox1.Text);
+                CalculateResult();
+                e.SuppressKeyPress = true;
             }
-            catch
-            {
-                textBox1.Text = "Error";
-            }
-        }
-
-        private void button6_Click(object sender, EventArgs e)
-        {
-            if (textBox1.Text == "0" || textBox1.Text == "Error" || textBox1.Text == "0-d huvaaj bolohgui")
-                textBox1.Text = "7";
-            else
-                textBox1.Text += "7";
-        }
-
-        private void button16_Click(object sender, EventArgs e)
-        {
-            if (textBox1.Text == "0" || textBox1.Text == "Error" || textBox1.Text == "0-d huvaaj bolohgui")
-                textBox1.Text = "6";
-            else
-                textBox1.Text += "6";
         }
 
         private void Form1_Load(object sender, EventArgs e)
         {
             textBox1.Text = "0";
+            isResult = false;
         }
 
-        private void editToolStripMenuItem1_Click(object sender, EventArgs e)
+        // Тоо оруулах
+        private void AddNumber(string number)
         {
-
-        }
-
-        private void textBox1_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void button17_Click(object sender, EventArgs e)
-        {
-            if (textBox1.Text == "0" || textBox1.Text == "Error" || textBox1.Text == "0-d huvaaj bolohgui")
-                textBox1.Text = "5";
-            else
-                textBox1.Text += "5";
-        }
-
-        private void button11_Click(object sender, EventArgs e)
-        {
-            textBox1.Text += "/";
-        }
-
-        // Санах ой: MR (Санах ойгоос дуудах)
-        private void button3_Click(object sender, EventArgs e)
-        {
-            textBox1.Text = memory.ToString();
-        }
-
-        private void button7_Click(object sender, EventArgs e)
-        {
-            if (textBox1.Text == "0" || textBox1.Text == "Error" || textBox1.Text == "0-d huvaaj bolohgui")
-                textBox1.Text = "8";
-            else
-                textBox1.Text += "8";
-        }
-
-        private void button8_Click(object sender, EventArgs e)
-        {
-            if (textBox1.Text == "0" || textBox1.Text == "Error" || textBox1.Text == "0-d huvaaj bolohgui")
-                textBox1.Text = "9";
-            else
-                textBox1.Text += "9";
-        }
-
-        // Санах ой: MC (Санах ой цэвэрлэх)
-        private void button5_Click(object sender, EventArgs e)
-        {
-            memory = 0;
-        }
-
-        private void button21_Click(object sender, EventArgs e)
-        {
-            textBox1.Text += "-";
-        }
-
-        // Бутархайн цэг (.)
-        private void button23_Click(object sender, EventArgs e)
-        {
-            if (!textBox1.Text.EndsWith("."))
+            if (isResult)
             {
-                textBox1.Text += ".";
+                textBox1.Text = number;
+                isResult = false;
+                return;
+            }
+
+            if (textBox1.Text == "0" ||
+                textBox1.Text == "Error" ||
+                textBox1.Text == "0-d huvaaj bolohgui")
+            {
+                textBox1.Text = number;
+            }
+            else
+            {
+                textBox1.Text += number;
             }
         }
 
-        // Тэнцүү (=) - Алдаа болон 0-д хуваах шалгалттай
-        private void button28_Click(object sender, EventArgs e)
+        // Үйлдэл оруулах
+        private void AddOperator(string op)
+        {
+            if (textBox1.Text == "Error" ||
+                textBox1.Text == "0-d huvaaj bolohgui")
+                return;
+
+            if (isResult)
+                isResult = false;
+
+            textBox1.Text += op;
+        }
+
+        // Тооцоолол хийх нийтлэг функц
+        private void CalculateResult()
         {
             try
             {
-                if (textBox1.Text.Contains("/0"))
-                {
-                    textBox1.Text = "0-d huvaaj bolohgui";
-                    return;
-                }
-
                 var result = new DataTable().Compute(textBox1.Text, null);
                 double num = Convert.ToDouble(result);
 
@@ -134,119 +82,228 @@ namespace _10._22lab
                 {
                     textBox1.Text = num.ToString();
                 }
+
+                isResult = true;
+                textBox1.SelectionStart = textBox1.Text.Length;
             }
             catch
             {
                 textBox1.Text = "Error";
+                isResult = true;
             }
         }
 
-        private void button20_Click(object sender, EventArgs e)
+        // M+
+        private void button1_Click(object sender, EventArgs e)
         {
-            if (textBox1.Text == "0" || textBox1.Text == "Error" || textBox1.Text == "0-d huvaaj bolohgui")
-                textBox1.Text = "3";
-            else
-                textBox1.Text += "3";
+            try
+            {
+                memory += double.Parse(textBox1.Text);
+            }
+            catch
+            {
+                textBox1.Text = "Error";
+                isResult = true;
+            }
         }
 
-        private void button15_Click(object sender, EventArgs e)
+        // MR
+        private void button3_Click(object sender, EventArgs e)
         {
-            if (textBox1.Text == "0" || textBox1.Text == "Error" || textBox1.Text == "0-d huvaaj bolohgui")
-                textBox1.Text = "1";
-            else
-                textBox1.Text += "1";
+            textBox1.Text = memory.ToString();
+            isResult = true;
         }
 
-        private void button19_Click(object sender, EventArgs e)
+        // MC
+        private void button5_Click(object sender, EventArgs e)
         {
-            if (textBox1.Text == "0" || textBox1.Text == "Error" || textBox1.Text == "0-d huvaaj bolohgui")
-                textBox1.Text = "2";
-            else
-                textBox1.Text += "2";
+            memory = 0;
         }
 
-        // 0 товч (Өмнө нь 3 байсныг 0 болгож зассан)
-        private void button24_Click(object sender, EventArgs e)
+        // 7
+        private void button6_Click(object sender, EventArgs e)
         {
-            if (textBox1.Text != "0")
-                textBox1.Text += "0";
+            AddNumber("7");
         }
 
-        private void button27_Click(object sender, EventArgs e)
+        // 8
+        private void button7_Click(object sender, EventArgs e)
         {
-            textBox1.Text += "+";
+            AddNumber("8");
         }
 
+        // 9
+        private void button8_Click(object sender, EventArgs e)
+        {
+            AddNumber("9");
+        }
+
+        // 4
         private void button10_Click(object sender, EventArgs e)
         {
-            if (textBox1.Text == "0" || textBox1.Text == "Error" || textBox1.Text == "0-d huvaaj bolohgui")
-                textBox1.Text = "4";
-            else
-                textBox1.Text += "4";
+            AddNumber("4");
         }
 
-        // Язгуур (√) - Сөрөг тооны алдаа шалгалттай
+        // /
+        private void button11_Click(object sender, EventArgs e)
+        {
+            AddOperator("/");
+        }
+
+        // √
         private void button12_Click(object sender, EventArgs e)
         {
             try
             {
                 double val = double.Parse(textBox1.Text);
+
                 if (val < 0)
                     textBox1.Text = "Error";
                 else
                     textBox1.Text = Math.Sqrt(val).ToString();
+
+                isResult = true;
             }
             catch
             {
                 textBox1.Text = "Error";
+                isResult = true;
             }
         }
 
-        // C (Бүгдийг цэвэрлэх)
-        private void button4_Click(object sender, EventArgs e)
-        {
-            textBox1.Text = "0";
-        }
-
-        // ⌫ (Нэг тэмдэгт устгах / Backspace)
-        private void button4_Click_1(object sender, EventArgs e)
-        {
-            if (textBox1.Text.Length > 1)
-                textBox1.Text = textBox1.Text.Substring(0, textBox1.Text.Length - 1);
-            else
-                textBox1.Text = "0";
-        }
-
-        // Хувь (%)
+        // %
         private void button13_Click(object sender, EventArgs e)
         {
             try
             {
                 textBox1.Text = (double.Parse(textBox1.Text) / 100).ToString();
+                isResult = true;
             }
             catch
             {
                 textBox1.Text = "Error";
+                isResult = true;
             }
         }
 
-        private void button18_Click(object sender, EventArgs e)
+        // 1
+        private void button15_Click(object sender, EventArgs e)
         {
-            textBox1.Text += "*";
+            AddNumber("1");
         }
 
-        // Тэмдэг солих (±) - Энэ методыг ± товчныхоо Click дээр холбоорой
+        // 6
+        private void button16_Click(object sender, EventArgs e)
+        {
+            AddNumber("6");
+        }
+
+        // 5
+        private void button17_Click(object sender, EventArgs e)
+        {
+            AddNumber("5");
+        }
+
+        // *
+        private void button18_Click(object sender, EventArgs e)
+        {
+            AddOperator("*");
+        }
+
+        // 2
+        private void button19_Click(object sender, EventArgs e)
+        {
+            AddNumber("2");
+        }
+
+        // 3
+        private void button20_Click(object sender, EventArgs e)
+        {
+            AddNumber("3");
+        }
+
+        // -
+        private void button21_Click(object sender, EventArgs e)
+        {
+            AddOperator("-");
+        }
+
+        // Бутархайн цэг
+        private void button23_Click(object sender, EventArgs e)
+        {
+            if (isResult)
+            {
+                textBox1.Text = "0.";
+                isResult = false;
+            }
+            else if (!textBox1.Text.EndsWith("."))
+            {
+                textBox1.Text += ".";
+            }
+        }
+
+        // 0
+        private void button24_Click(object sender, EventArgs e)
+        {
+            AddNumber("0");
+        }
+
+        // +
+        private void button27_Click(object sender, EventArgs e)
+        {
+            AddOperator("+");
+        }
+
+        // =
+        private void button28_Click(object sender, EventArgs e)
+        {
+            CalculateResult();
+        }
+
+        // C
+        private void button4_Click(object sender, EventArgs e)
+        {
+            textBox1.Text = "0";
+            isResult = false;
+        }
+
+        // Backspace
+        private void button4_Click_1(object sender, EventArgs e)
+        {
+            if (isResult || textBox1.Text.Length <= 1)
+            {
+                textBox1.Text = "0";
+            }
+            else
+            {
+                textBox1.Text = textBox1.Text.Substring(0, textBox1.Text.Length - 1);
+            }
+
+            isResult = false;
+        }
+
+        // Тэмдэг солих +/-
         private void buttonSign_Click(object sender, EventArgs e)
         {
             try
             {
                 double val = double.Parse(textBox1.Text);
                 textBox1.Text = (-val).ToString();
+                isResult = true;
             }
             catch
             {
                 textBox1.Text = "Error";
+                isResult = true;
             }
+        }
+
+        private void editToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+        }
+
+        private void textBox1_TextChanged(object sender, EventArgs e)
+        {
         }
     }
 }
